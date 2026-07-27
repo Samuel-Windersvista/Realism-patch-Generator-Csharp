@@ -1465,8 +1465,8 @@ public sealed class RealismPatchGenerator
         ApplyRealismSanityCheck(patch, itemInfo, random);
         ruleStopwatch.Stop();
         totalRuleApplicationTicks += ruleStopwatch.ElapsedTicks;
-        ApplyItemException(itemId, patch);
         patchFieldPermissionService.PruneDisallowedOutputFields(patch, itemInfo);
+        ApplyItemException(itemId, patch);
         NormalizeStructuredOutput(patch, itemInfo);
         AddToFilePatches(itemId, patch, context);
         context.ProcessedItems.Add(itemId);

@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 
 namespace RealismPatchGenerator.Core;
 
-internal sealed class RuleSet
+public sealed class RuleSet
 {
     public required WeaponRules Weapon { get; init; }
     public required AttachmentRules Attachment { get; init; }
@@ -13,7 +13,7 @@ internal sealed class RuleSet
     public required GearRules Gear { get; init; }
 }
 
-internal sealed class WeaponRules
+public sealed class WeaponRules
 {
     public required IReadOnlyDictionary<string, IReadOnlySet<string>> WeaponParentGroups { get; init; }
     public required IReadOnlyDictionary<string, NumericRange> GunClampRules { get; init; }
@@ -25,7 +25,7 @@ internal sealed class WeaponRules
     public required IReadOnlyList<KeywordProfile> CaliberProfileKeywords { get; init; }
 }
 
-internal sealed class AttachmentRules
+public sealed class AttachmentRules
 {
     public required IReadOnlyDictionary<string, NumericRange> ModClampRules { get; init; }
     public required IReadOnlyDictionary<string, NumericRange> ModPriceRanges { get; init; }
@@ -33,7 +33,7 @@ internal sealed class AttachmentRules
     public required IReadOnlyDictionary<string, IReadOnlyDictionary<string, NumericRange>> ModProfileRanges { get; init; }
 }
 
-internal sealed class AmmoRules
+public sealed class AmmoRules
 {
     public required IReadOnlyDictionary<string, IReadOnlyDictionary<string, NumericRange>> AmmoProfileRanges { get; init; }
     public required IReadOnlyList<KeywordProfile> AmmoProfileKeywords { get; init; }
@@ -43,16 +43,16 @@ internal sealed class AmmoRules
     public required IReadOnlyDictionary<string, IReadOnlyDictionary<string, NumericRange>> AmmoPenetrationModifiers { get; init; }
 }
 
-internal sealed class GearRules
+public sealed class GearRules
 {
     public required IReadOnlyDictionary<string, NumericRange> GearClampRules { get; init; }
     public required IReadOnlyDictionary<string, IReadOnlyDictionary<string, NumericRange>> GearProfileRanges { get; init; }
     public required IReadOnlyDictionary<string, NumericRange> GearPriceRanges { get; init; }
 }
 
-internal readonly record struct KeywordProfile(string Profile, IReadOnlyList<string> Keywords);
+public readonly record struct KeywordProfile(string Profile, IReadOnlyList<string> Keywords);
 
-internal static class RuleSetLoader
+public static class RuleSetLoader
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -82,6 +82,25 @@ internal static class RuleSetLoader
             Ammo = LoadAmmoRules(ammoPath, log) ?? AmmoRuleData.CreateDefaultRules(),
             Gear = LoadGearRules(gearPath, log) ?? GearRuleData.CreateDefaultRules(),
         };
+    }
+
+    public static void Save(string basePath, RuleSet rules, Action<string>? log = null)
+    {
+        log ??= _ => { };
+        var rulesDirectory = RuleWorkspace.GetRulesDirectory(basePath);
+        Directory.CreateDirectory(rulesDirectory);
+
+        var weaponPath = Path.Combine(rulesDirectory, "weapon_rules.json");
+        var attachmentPath = Path.Combine(rulesDirectory, "attachment_rules.json");
+        var ammoPath = Path.Combine(rulesDirectory, "ammo_rules.json");
+        var gearPath = Path.Combine(rulesDirectory, "gear_rules.json");
+
+        File.WriteAllText(weaponPath, BuildWeaponRulesJson(rules.Weapon).ToJsonString(JsonOptions));
+        File.WriteAllText(attachmentPath, BuildAttachmentRulesJson(rules.Attachment).ToJsonString(JsonOptions));
+        File.WriteAllText(ammoPath, BuildAmmoRulesJson(rules.Ammo).ToJsonString(JsonOptions));
+        File.WriteAllText(gearPath, BuildGearRulesJson(rules.Gear).ToJsonString(JsonOptions));
+
+        log("规则保存完成。");
     }
 
     public static bool TryNormalizeRuleFile(string ruleFileName, string rawText, out string normalizedJson, out string errorMessage)

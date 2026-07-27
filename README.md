@@ -1,4 +1,4 @@
-# SPT Realism Patch Generator v2.7
+# SPT Realism Patch Generator v3.0
 
 当前仓库是 C# 版 SPT Realism 补丁生成器。
 
@@ -8,10 +8,13 @@
 - 通过 GUI 编辑武器、附件、弹药、装备规则范围
 - 通过 `item_exceptions.json` 对少量特殊物品做最终覆盖
 
+v3.0 新增 WPF 图形界面（军事战术风暗色主题），原 WinForms GUI 保留但不作为主要入口。
+
 ## 运行要求
 
 - 开发与本地运行：`.NET 10 SDK`
-- GUI：`Windows + net10.0-windows`
+- WPF GUI：`Windows + net10.0-windows`
+- WinForms GUI：`Windows + net10.0-windows`
 - CLI / Tests：`net10.0`
 
 如果只是使用发版包：
@@ -31,6 +34,10 @@
 ### GUI（推荐）
 
 ```powershell
+# WPF 新版（军事战术风暗色主题）
+dotnet run --project RealismPatchGenerator.Wpf
+
+# WinForms 旧版（保留）
 dotnet run --project RealismPatchGenerator.Gui
 ```
 
@@ -122,7 +129,8 @@ dotnet run --project .\RealismPatchGenerator.Cli\RealismPatchGenerator.Cli.cspro
 | 路径 | 作用 |
 |---|---|
 | `RealismPatchGenerator.Core/` | 核心生成引擎 |
-| `RealismPatchGenerator.Gui/` | WinForms 图形界面 |
+| `RealismPatchGenerator.Wpf/` | WPF 图形界面（v3.0 新增，军事战术风主题） |
+| `RealismPatchGenerator.Gui/` | WinForms 图形界面（保留） |
 | `RealismPatchGenerator.Cli/` | 命令行入口 |
 | `RealismPatchGenerator.Tests/` | xUnit 测试项目 |
 | `RealismItemTemplates/` | 输出结构模板 |

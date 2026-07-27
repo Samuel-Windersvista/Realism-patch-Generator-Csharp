@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 
 namespace RealismPatchGenerator.Core;
 
-internal readonly record struct NumericRange(double Min, double Max, bool PreferInt = false);
+public readonly record struct NumericRange(double Min, double Max, bool PreferInt = false);
 
 internal static class WeaponRuleData
 {

@@ -5,6 +5,30 @@
 
 ## 中文
 
+## v3.0
+
+### 新增
+
+- **WPF 图形界面**：新建 `RealismPatchGenerator.Wpf` 项目，军事战术风暗色主题，MVVM 架构。
+- 军事战术风主题（`MilitaryTactical.xaml`）：橄榄军绿/黄铜卡其配色，16 种颜色画刷，全控件样式（TreeView、DataGrid、TabControl、Button 等）。
+- GUI 面板自由拖拽缩放（GridSplitter），替代原 WinForms 固定 SplitContainer 比例。
+- 例外物品管理流程简化：选中即加载，字段列表与编辑器同屏操作。
+- 数据行脏状态自动高亮（DataTrigger 绑定 IsDirty）。
+- 中英双语切换：工具栏新增语言下拉框（中文/English）。
+
+### 调整
+
+- 主窗口尺寸调整为 1280x820，最小 1100x720。
+- Core 库部分内部类型调整为 `public`（`NumericRange`、`RuleSet`、`RuleSetLoader` 等），便于 WPF 项目引用。
+
+### 修复
+
+- 修复例外物品覆盖字段（如 `IsGasMask`、`AllowADS`、`CanSpall` 等）在 `PruneDisallowedOutputFields` 中被误删的问题：将 `ApplyItemException` 调用移至字段修剪之后执行。
+
+### 保留
+
+- 原 WinForms GUI 保留，不再作为主要入口。
+
 ## v2.7
 
 ### 本轮调整
@@ -168,6 +192,30 @@
 ---
 
 ## English Mirror
+
+## v3.0
+
+### Added
+
+- **WPF GUI**: New `RealismPatchGenerator.Wpf` project with military tactical dark theme and MVVM architecture.
+- Military tactical theme (`MilitaryTactical.xaml`): Olive drab / brass khaki color palette, 16 color brushes, full control styles (TreeView, DataGrid, TabControl, Button, etc.).
+- Resizable panels via GridSplitter, replacing the original WinForms fixed SplitContainer ratios.
+- Simplified Item Exceptions workflow: select-to-load, field list and editor in the same view.
+- Automatic dirty-row highlighting via DataTrigger binding to IsDirty.
+- Chinese/English language switch: added language dropdown in toolbar (中文/English).
+
+### Changed
+
+- Main window resized to 1280x820, minimum 1100x720.
+- Core library: some internal types changed to `public` (`NumericRange`, `RuleSet`, `RuleSetLoader`, etc.) for WPF project access.
+
+### Fixed
+
+- Fixed exception override fields (e.g. `IsGasMask`, `AllowADS`, `CanSpall`) being incorrectly pruned by `PruneDisallowedOutputFields`: moved `ApplyItemException` call to after field pruning.
+
+### Retained
+
+- Original WinForms GUI retained, no longer the primary entry point.
 
 ## v2.7
 

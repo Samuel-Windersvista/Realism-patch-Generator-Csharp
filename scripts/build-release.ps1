@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "2.7",
+    [string]$Version = "3.0",
     [string]$RuntimeIdentifier = "win-x64",
     [string]$Configuration = "Release",
     [string]$ArtifactsRoot = "artifacts\release",
@@ -157,7 +157,8 @@ function New-ZipFromDirectory {
     Compress-Archive -Path $DirectoryPath -DestinationPath $ZipFilePath -CompressionLevel Optimal
 }
 
-$guiProject = Join-Path $repoRoot "RealismPatchGenerator.Gui\RealismPatchGenerator.Gui.csproj"
+$guiProject = Join-Path $repoRoot "RealismPatchGenerator.Wpf\RealismPatchGenerator.Wpf.csproj"
+$wfProject = Join-Path $repoRoot "RealismPatchGenerator.Gui\RealismPatchGenerator.Gui.csproj"
 $templatesDirectory = Get-TemplatesDirectory -Root $repoRoot
 
 if ($null -eq $templatesDirectory) {
@@ -174,7 +175,8 @@ foreach ($isFrameworkDependent in $packageModes) {
     $packageName = "RealismPatchGenerator-v$Version-$RuntimeIdentifier$packageSuffix"
     $packageRoot = Join-Path $releaseRoot $packageName
     $tempRoot = Join-Path $releaseRoot "_tmp_$packageName"
-    $guiPublishRoot = Join-Path $tempRoot "gui"
+    $wpfPublishRoot = Join-Path $tempRoot "wpf"
+    $wfPublishRoot = Join-Path $tempRoot "wf"
     $zipPath = Join-Path $releaseRoot ($packageName + ".zip")
     $selfContainedValue = if ($isFrameworkDependent) { "false" } else { "true" }
     $publishSingleFileValue = if ($isFrameworkDependent) { "false" } else { "true" }
@@ -182,6 +184,7 @@ foreach ($isFrameworkDependent in $packageModes) {
 
     Reset-Directory -Path $tempRoot
 
+    # Publish WPF GUI (primary entry)
     dotnet publish $guiProject `
         -c $Configuration `
         -r $RuntimeIdentifier `
@@ -190,16 +193,28 @@ foreach ($isFrameworkDependent in $packageModes) {
         -p:IncludeNativeLibrariesForSelfExtract=$includeNativeLibrariesValue `
         -p:DebugType=None `
         -p:DebugSymbols=false `
-        -o $guiPublishRoot
+        -o $wpfPublishRoot
+
+    # Publish WinForms GUI (legacy entry)
+    dotnet publish $wfProject `
+        -c $Configuration `
+        -r $RuntimeIdentifier `
+        --self-contained $selfContainedValue `
+        -p:PublishSingleFile=$publishSingleFileValue `
+        -p:IncludeNativeLibrariesForSelfExtract=$includeNativeLibrariesValue `
+        -p:DebugType=None `
+        -p:DebugSymbols=false `
+        -o $wfPublishRoot
 
     Reset-Directory -Path $packageRoot
 
-    Copy-Item -Path (Join-Path $guiPublishRoot "*") -Destination $packageRoot -Recurse -Force
+    Copy-Item -Path (Join-Path $wpfPublishRoot "*") -Destination $packageRoot -Recurse -Force
+    Copy-Item -Path (Join-Path $wfPublishRoot "*") -Destination $packageRoot -Recurse -Force
 
     Copy-CommonPayload -Destination $packageRoot -TemplatesDirectory $templatesDirectory
     Write-ReleaseInfo -Destination $packageRoot `
-        -EntryPoints @("RealismPatchGenerator.Gui.exe: GUI application") `
-        -RecommendedUsage @("Use GUI for rule editing, generation, item exception management, and audit review") `
+        -EntryPoints @("RealismPatchGenerator.Wpf.exe: WPF GUI (recommended, v3.0 military tactical theme)", "RealismPatchGenerator.Gui.exe: WinForms GUI (legacy)") `
+        -RecommendedUsage @("Use WPF GUI for rule editing, generation, item exception management", "WinForms GUI retained as fallback") `
         -TemplatesDirectory $templatesDirectory `
         -PackageKind "GUI" `
         -IsFrameworkDependent $isFrameworkDependent `
